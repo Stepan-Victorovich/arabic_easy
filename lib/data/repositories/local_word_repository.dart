@@ -1,4 +1,4 @@
-import '../datasource/json_loader.dart';
+import 'json_loader.dart';
 import '../models/word.dart';
 import 'word_repository.dart';
 

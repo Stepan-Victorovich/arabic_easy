@@ -8,24 +8,63 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:arabic_easy/app/app.dart';
+import 'package:arabic_easy/data/models/word.dart';
+import 'package:arabic_easy/features/review/review_flashcard.dart';
 
 //import 'package:arabic_easy/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('Home screen shows feature tiles', (WidgetTester tester) async {
     await tester.pumpWidget(const ArabicEasyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Arabic Easy'), findsOneWidget);
+    expect(find.text('Review'), findsOneWidget);
+    expect(find.text('Dictionary'), findsOneWidget);
+    expect(find.text('Lessons'), findsOneWidget);
+    expect(find.text('Statistics'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('Review flashcard flips and reveals answer', (WidgetTester tester) async {
+    var showAnswer = false;
+    const word = Word(
+      id: 1,
+      arabic: 'سَلام',
+      transcription: 'salaam',
+      translation: 'peace',
+      example: 'السَلامُ عَلَيْكُم',
+      categoryId: 1,
+      favorite: false,
+    );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StatefulBuilder(
+          builder: (BuildContext context, void Function(void Function()) setState) {
+            return Scaffold(
+              body: Center(
+                child: ReviewFlashcard(
+                  word: word,
+                  showAnswer: showAnswer,
+                  onTap: () => setState(() {
+                    showAnswer = true;
+                  }),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    expect(find.text('سَلام'), findsOneWidget);
+    expect(find.text('Tap to reveal'), findsOneWidget);
+    expect(find.text('peace'), findsNothing);
+
+    await tester.tap(find.byType(ReviewFlashcard));
+    await tester.pumpAndSettle();
+
+    expect(find.text('peace'), findsOneWidget);
+    expect(find.text('السَلامُ عَلَيْكُم'), findsOneWidget);
   });
 }

@@ -1,1 +1,15 @@
-// dict
+import 'package:flutter/material.dart';
+
+class DictionaryScreen extends StatelessWidget {
+  const DictionaryScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Dictionary')),
+      body: const Center(
+        child: Text('Dictionary feature is under construction.'),
+      ),
+    );
+  }
+}
