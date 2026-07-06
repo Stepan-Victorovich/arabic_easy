@@ -1,0 +1,1 @@
+import 'package:flutter/material.dart';class ArabicEasyApp extends StatelessWidget{const ArabicEasyApp({super.key});@override Widget build(BuildContext c)=>const MaterialApp(home:Scaffold(body:Center(child:Text('Arabic Easy'))));}
