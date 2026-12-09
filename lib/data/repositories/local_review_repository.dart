@@ -70,7 +70,7 @@ class LocalReviewRepository implements ReviewRepository {
     final updated = _calculateProgress(oldProgress, now, rating, wordId);
     _progressMap[wordId] = updated;
     await _saveProgress();
-    await _updateStatistics(oldProgress, rating);
+    await _updateStatistics(wordId, oldProgress, rating);
     return updated;
   }
 
@@ -114,22 +114,65 @@ class LocalReviewRepository implements ReviewRepository {
     );
   }
 
-  Future<void> _updateStatistics(Progress? previous, int rating) async {
+  Future<void> _updateStatistics(int wordId, Progress? previous, int rating) async {
     final stats = await statisticsRepository.loadStatistics();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final todayKey = today.toIso8601String();
+
+    final lastReview = stats.lastReviewDate.isNotEmpty
+        ? DateTime.tryParse(stats.lastReviewDate)
+        : null;
+    final lastReviewOnly = lastReview != null
+        ? DateTime(lastReview.year, lastReview.month, lastReview.day)
+        : null;
+
+    final yesterday = today.subtract(const Duration(days: 1));
+    final currentStreak = lastReviewOnly == today
+        ? stats.currentStreak
+        : lastReviewOnly == yesterday
+            ? stats.currentStreak + 1
+            : 1;
+    final longestStreak = currentStreak > stats.longestStreak ? currentStreak : stats.longestStreak;
+
+    final dailyReviewCounts = Map<String, int>.from(stats.dailyReviewCounts);
+    dailyReviewCounts[todayKey] = (dailyReviewCounts[todayKey] ?? 0) + 1;
+
+    final dailyLearnedCounts = Map<String, int>.from(stats.dailyLearnedCounts);
+    final isNewWord = previous == null && rating >= 3;
+    if (isNewWord) {
+      dailyLearnedCounts[todayKey] = (dailyLearnedCounts[todayKey] ?? 0) + 1;
+    }
+
+    final categoryReviewCounts = Map<String, int>.from(stats.categoryReviewCounts);
+    final categoryLearnedCounts = Map<String, int>.from(stats.categoryLearnedCounts);
+    final word = await getWord(wordId);
+    final categoryKey = word != null ? 'Category ${word.categoryId}' : 'Uncategorized';
+    categoryReviewCounts[categoryKey] = (categoryReviewCounts[categoryKey] ?? 0) + 1;
+    if (isNewWord) {
+      categoryLearnedCounts[categoryKey] = (categoryLearnedCounts[categoryKey] ?? 0) + 1;
+    }
+
     final reviewCount = stats.reviewCount + 1;
     final correctReviews = stats.correctReviews + (rating >= 3 ? 1 : 0);
-    final learnedWords = previous == null && rating >= 3 ? stats.learnedWords + 1 : stats.learnedWords;
+    final learnedWords = isNewWord ? stats.learnedWords + 1 : stats.learnedWords;
     final accuracy = reviewCount > 0 ? correctReviews / reviewCount : 0.0;
+
     await statisticsRepository.saveStatistics(
       stats.copyWith(
         learnedWords: learnedWords,
         reviewCount: reviewCount,
         correctReviews: correctReviews,
         accuracy: accuracy,
+        currentStreak: currentStreak,
+        longestStreak: longestStreak,
+        lastReviewDate: now.toIso8601String(),
+        wordsLearnedToday: isNewWord ? stats.wordsLearnedToday + 1 : stats.wordsLearnedToday,
+        dailyReviewCounts: dailyReviewCounts,
+        dailyLearnedCounts: dailyLearnedCounts,
+        categoryReviewCounts: categoryReviewCounts,
+        categoryLearnedCounts: categoryLearnedCounts,
       ),
     );
-
-    final streak = await statisticsRepository.loadStreak();
-    await statisticsRepository.saveStreak(streak + 1);
   }
 }
