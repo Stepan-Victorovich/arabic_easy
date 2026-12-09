@@ -5,6 +5,7 @@ import '../lessons/lessons_screen.dart';
 import '../review/review_screen.dart';
 import '../settings/settings_screen.dart';
 import '../statistics/statistics_screen.dart';
+import '../gamification/gamification_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -58,6 +59,17 @@ class HomeScreen extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const StatisticsScreen()),
+              );
+            },
+          ),
+          _FeatureTile(
+            title: 'Gamification',
+            subtitle: 'XP, levels, streaks, goals, and achievements.',
+            icon: Icons.emoji_events,
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const GamificationScreen()),
               );
             },
           ),

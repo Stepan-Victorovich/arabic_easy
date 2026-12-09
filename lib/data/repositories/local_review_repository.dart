@@ -7,15 +7,21 @@ import '../models/word.dart';
 import '../repositories/review_repository.dart';
 import '../repositories/word_repository.dart';
 import 'local_statistics_repository.dart';
+import 'local_gamification_repository.dart';
 
 class LocalReviewRepository implements ReviewRepository {
   static const _progressKey = 'review_progress';
 
   final WordRepository wordRepository;
   final LocalStatisticsRepository statisticsRepository;
+  final LocalGamificationRepository gamificationRepository;
   Map<int, Progress> _progressMap = {};
 
-  LocalReviewRepository(this.wordRepository, this.statisticsRepository);
+  LocalReviewRepository(
+    this.wordRepository,
+    this.statisticsRepository, {
+    LocalGamificationRepository? gamificationRepository,
+  }) : gamificationRepository = gamificationRepository ?? LocalGamificationRepository();
 
   Future<void> _loadProgress() async {
     final prefs = await SharedPreferences.getInstance();
@@ -71,6 +77,12 @@ class LocalReviewRepository implements ReviewRepository {
     _progressMap[wordId] = updated;
     await _saveProgress();
     await _updateStatistics(wordId, oldProgress, rating);
+    if (rating >= 3) {
+      await gamificationRepository.addXp(
+        LocalGamificationRepository.reviewXp,
+        reviews: 1,
+      );
+    }
     return updated;
   }
 

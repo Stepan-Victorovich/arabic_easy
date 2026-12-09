@@ -22,6 +22,7 @@ void main() {
     expect(find.text('Dictionary'), findsOneWidget);
     expect(find.text('Lessons'), findsOneWidget);
     expect(find.text('Statistics'), findsOneWidget);
+    expect(find.text('Gamification'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
   });
 

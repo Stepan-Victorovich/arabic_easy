@@ -3,16 +3,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/lesson.dart';
 import '../repositories/json_loader.dart';
 import '../repositories/lesson_repository.dart';
+import 'local_gamification_repository.dart';
 
 class LocalLessonRepository implements LessonRepository {
   static const _completedLessonIdsKey = 'completed_lessons';
 
   final JsonLoader loader;
+  final LocalGamificationRepository gamificationRepository;
   final Set<int> _completedLessonIds = {};
   List<Lesson> _lessons = [];
   bool _initialized = false;
 
-  LocalLessonRepository(this.loader);
+  LocalLessonRepository(this.loader, {LocalGamificationRepository? gamificationRepository})
+      : gamificationRepository = gamificationRepository ?? LocalGamificationRepository();
 
   Future<void> _initialize() async {
     if (_initialized) return;
@@ -57,7 +60,12 @@ class LocalLessonRepository implements LessonRepository {
   @override
   Future<void> completeLesson(int id) async {
     await _initialize();
+    if (_completedLessonIds.contains(id)) return;
     _completedLessonIds.add(id);
     await _saveCompletedIds();
+    await gamificationRepository.addXp(
+      LocalGamificationRepository.lessonXp,
+      lessons: 1,
+    );
   }
 }

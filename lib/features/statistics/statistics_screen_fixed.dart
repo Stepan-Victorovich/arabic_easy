@@ -334,7 +334,7 @@ class _StatChartCard extends StatelessWidget {
                       dotData: FlDotData(show: true),
                       belowBarData: BarAreaData(
                         show: true,
-                        color: lineColor.withOpacity(0.24),
+                        color: lineColor.withValues(alpha: 0.24),
                       ),
                     ),
                   ],
@@ -426,7 +426,7 @@ class _AchievementBadge extends StatelessWidget {
     return Chip(
       backgroundColor: achievement.unlocked
           ? Theme.of(context).colorScheme.secondaryContainer
-          : Theme.of(context).colorScheme.surfaceVariant,
+          : Theme.of(context).colorScheme.surfaceContainerHighest,
       avatar: Icon(
         achievement.unlocked ? Icons.emoji_events : Icons.lock,
         color: achievement.unlocked
